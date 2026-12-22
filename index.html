@@ -339,12 +339,26 @@
       try {
         let page = 1;
         while (true) {
-          const response = await fetch(`https://api.github.com/users/VladimirGagarin/repos?type=public&sort=full_name&direction=asc&per_page=100&page=${page}`);
+          const response = await fetch(`https://api.github.com/users/VladimirGagarin/repos?type=owner&sort=full_name&direction=asc&per_page=100&page=${page}`, {
+            headers: { Accept: "application/vnd.github+json" }
+          });
           if (!response.ok) throw new Error(`GitHub API returned ${response.status}`);
           const pageRepos = await response.json();
+          if (!Array.isArray(pageRepos)) throw new Error("GitHub API returned an invalid repository list");
           allRepos.push(...pageRepos);
           if (pageRepos.length < 100) break;
           page += 1;
+        }
+        if (allRepos.length === 0) {
+          status.textContent = "GitHub returned an empty repository list. Browse the profile directly.";
+          const fallback = document.createElement("a");
+          fallback.className = "repo-action repo-action-live";
+          fallback.href = "https://github.com/VladimirGagarin?tab=repositories";
+          fallback.target = "_blank";
+          fallback.rel = "noopener noreferrer";
+          fallback.textContent = "Browse all repositories on GitHub ↗";
+          repos.replaceChildren(fallback);
+          return;
         }
         status.textContent = `${allRepos.length} public ${allRepos.length === 1 ? "repository" : "repositories"}`;
         renderRepos();
