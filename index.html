@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A directory of Vladimir Gagarin's public GitHub repositories.">
+  <title>Vladimir Gagarin — GitHub Projects</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172033; background: #f4f7fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { padding: 4rem 1.25rem 3rem; background: #14213d; color: #fff; }
+    .wrap { width: min(100% - 2rem, 960px); margin-inline: auto; }
+    h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.5rem); letter-spacing: -0.04em; }
+    header p { max-width: 42rem; margin: 1rem 0 0; color: #d7e1f3; font-size: 1.1rem; line-height: 1.6; }
+    main { padding-block: 2rem 4rem; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+    #search { width: min(100%, 22rem); padding: .75rem 1rem; border: 1px solid #cbd5e1; border-radius: .65rem; background: #fff; color: inherit; font: inherit; }
+    #status { color: #526078; }
+    #repos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
+    .repo { display: block; min-height: 130px; padding: 1.2rem; border: 1px solid #e0e6ef; border-radius: .85rem; background: #fff; color: inherit; text-decoration: none; box-shadow: 0 4px 14px #14213d0a; transition: transform .15s ease, box-shadow .15s ease; }
+    .repo:hover, .repo:focus-visible { transform: translateY(-2px); box-shadow: 0 8px 22px #14213d18; }
+    .repo h2 { margin: 0 0 .55rem; color: #2457c5; font-size: 1.1rem; overflow-wrap: anywhere; }
+    .repo p { margin: 0; color: #526078; line-height: 1.5; }
+    .empty { grid-column: 1 / -1; padding: 1.5rem; border-radius: .85rem; background: #fff; color: #526078; }
+    footer { padding: 1.5rem; text-align: center; color: #64748b; font-size: .9rem; }
+    footer a { color: #2457c5; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Vladimir Gagarin</h1>
+      <p>Explore my public GitHub repositories, projects, and experiments.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="toolbar">
+      <label>
+        <span class="visually-hidden">Filter repositories</span>
+        <input id="search" type="search" placeholder="Filter repositories…" autocomplete="off">
+      </label>
+      <span id="status" role="status" aria-live="polite">Loading repositories…</span>
+    </div>
+    <section id="repos" aria-label="Public repositories"></section>
+  </main>
+  <footer class="wrap">More on <a href="https://github.com/VladimirGagarin">GitHub</a></footer>
+  <style>.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }</style>
+  <script>
+    const repos = document.querySelector("#repos");
+    const status = document.querySelector("#status");
+    const search = document.querySelector("#search");
+    let allRepos = [];
+
+    function renderRepos() {
+      const query = search.value.trim().toLowerCase();
+      const filtered = allRepos.filter(repo =>
+        repo.name.toLowerCase().includes(query) || (repo.description || "").toLowerCase().includes(query)
+      );
+      repos.replaceChildren();
+      if (filtered.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = query ? "No repositories match your search." : "No public repositories found.";
+        repos.append(empty);
+        return;
+      }
+      for (const repo of filtered) {
+        const link = document.createElement("a");
+        link.className = "repo";
+        link.href = repo.html_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        const name = document.createElement("h2");
+        name.textContent = repo.name;
+        const description = document.createElement("p");
+        description.textContent = repo.description || "View this repository on GitHub.";
+        link.append(name, description);
+        repos.append(link);
+      }
+    }
+
+    search.addEventListener("input", renderRepos);
+    async function loadRepos() {
+      try {
+        let page = 1;
+        while (true) {
+          const response = await fetch(`https://api.github.com/users/VladimirGagarin/repos?type=public&sort=full_name&direction=asc&per_page=100&page=${page}`);
+          if (!response.ok) throw new Error(`GitHub API returned ${response.status}`);
+          const pageRepos = await response.json();
+          allRepos.push(...pageRepos);
+          if (pageRepos.length < 100) break;
+          page += 1;
+        }
+        status.textContent = `${allRepos.length} public ${allRepos.length === 1 ? "repository" : "repositories"}`;
+        renderRepos();
+      } catch (error) {
+        status.textContent = "Could not load repositories right now. Visit GitHub directly.";
+        const fallback = document.createElement("a");
+        fallback.className = "repo";
+        fallback.href = "https://github.com/VladimirGagarin?tab=repositories";
+        fallback.textContent = "Browse all repositories on GitHub";
+        repos.replaceChildren(fallback);
+        console.error("Failed to load public repositories:", error);
+      }
+    }
+    loadRepos();
+  </script>
+</body>
+</html>
