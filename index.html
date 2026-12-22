@@ -3,55 +3,275 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A directory of Vladimir Gagarin's public GitHub repositories.">
-  <title>Vladimir Gagarin — GitHub Projects</title>
+  <meta name="description" content="A living index of Vladimir Gagarin's public GitHub projects and experiments.">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>Vladimir Gagarin — Developer & Projects</title>
+  <script>
+    (() => {
+      let savedTheme;
+      try {
+        savedTheme = localStorage.getItem("portfolio-theme");
+      } catch (error) {
+        console.warn("Could not read the saved theme preference:", error);
+      }
+      const theme = savedTheme === "light" || savedTheme === "dark"
+        ? savedTheme
+        : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
   <style>
-    :root { color-scheme: light; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172033; background: #f4f7fb; }
+    :root {
+      color-scheme: light;
+      --page: #f6f7fb;
+      --surface: #ffffff;
+      --surface-raised: #fbfcff;
+      --ink: #172033;
+      --muted: #647089;
+      --line: #e3e7ef;
+      --accent: #4b63e6;
+      --accent-strong: #3549c7;
+      --accent-soft: #eef0ff;
+      --glow: #6478ff24;
+      --header: #11182a;
+      --header-ink: #f7f8ff;
+      --header-muted: #aab4ca;
+      --shadow: 0 12px 34px #1c27400a;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #0c101a;
+      --surface: #131a28;
+      --surface-raised: #182133;
+      --ink: #edf1fc;
+      --muted: #a0abc1;
+      --line: #293348;
+      --accent: #9aa8ff;
+      --accent-strong: #bcc5ff;
+      --accent-soft: #232b49;
+      --glow: #7588ff1c;
+      --header: #090d16;
+      --header-ink: #f4f6ff;
+      --header-muted: #a0abc1;
+      --shadow: 0 16px 38px #00000030;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; }
-    header { padding: 4rem 1.25rem 3rem; background: #14213d; color: #fff; }
-    .wrap { width: min(100% - 2rem, 960px); margin-inline: auto; }
-    h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.5rem); letter-spacing: -0.04em; }
-    header p { max-width: 42rem; margin: 1rem 0 0; color: #d7e1f3; font-size: 1.1rem; line-height: 1.6; }
-    main { padding-block: 2rem 4rem; }
-    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
-    #search { width: min(100%, 22rem); padding: .75rem 1rem; border: 1px solid #cbd5e1; border-radius: .65rem; background: #fff; color: inherit; font: inherit; }
-    #status { color: #526078; }
-    #repos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
-    .repo { display: block; min-height: 130px; padding: 1.2rem; border: 1px solid #e0e6ef; border-radius: .85rem; background: #fff; color: inherit; text-decoration: none; box-shadow: 0 4px 14px #14213d0a; transition: transform .15s ease, box-shadow .15s ease; }
-    .repo:hover, .repo:focus-visible { transform: translateY(-2px); box-shadow: 0 8px 22px #14213d18; }
-    .repo h2 { margin: 0 0 .55rem; color: #2457c5; font-size: 1.1rem; overflow-wrap: anywhere; }
-    .repo p { margin: 0; color: #526078; line-height: 1.5; }
-    .empty { grid-column: 1 / -1; padding: 1.5rem; border-radius: .85rem; background: #fff; color: #526078; }
-    footer { padding: 1.5rem; text-align: center; color: #64748b; font-size: .9rem; }
-    footer a { color: #2457c5; }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+    html { scroll-behavior: smooth; }
+    body {
+      min-width: 320px;
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      transition: background-color .35s ease, color .35s ease;
+    }
+    button, input { font: inherit; }
+    a { color: inherit; }
+    .wrap { width: min(100% - 2.5rem, 1080px); margin-inline: auto; }
+    .site-header {
+      position: relative;
+      overflow: hidden;
+      background: var(--header);
+      color: var(--header-ink);
+      transition: background-color .35s ease, color .35s ease;
+    }
+    .site-header::before {
+      position: absolute;
+      inset: -14rem -10rem auto auto;
+      width: 35rem;
+      height: 35rem;
+      border: 1px solid #aeb8ff1a;
+      border-radius: 50%;
+      box-shadow: 0 0 0 3rem #aeb8ff08, 0 0 0 7rem #aeb8ff05;
+      content: "";
+      pointer-events: none;
+    }
+    .nav { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.15rem; border-bottom: 1px solid #ffffff18; }
+    .brand { display: inline-flex; align-items: center; gap: .7rem; color: var(--header-ink); font-weight: 700; text-decoration: none; letter-spacing: -.02em; }
+    .brand-mark { display: grid; width: 2rem; height: 2rem; place-items: center; border: 1px solid #ffffff45; border-radius: .65rem; color: #c4cbff; font-size: .78rem; font-weight: 800; }
+    .nav-actions { display: flex; align-items: center; gap: .55rem; }
+    .nav-link, .theme-toggle { display: inline-flex; min-height: 2.65rem; align-items: center; justify-content: center; gap: .55rem; padding: .55rem .8rem; border: 1px solid transparent; border-radius: .65rem; color: var(--header-muted); font-size: .9rem; text-decoration: none; transition: background-color .25s ease, border-color .25s ease, color .25s ease, transform .25s ease; }
+    .nav-link:hover, .nav-link:focus-visible, .theme-toggle:hover, .theme-toggle:focus-visible { border-color: #ffffff24; background: #ffffff0d; color: var(--header-ink); outline: none; }
+    .theme-toggle { cursor: pointer; }
+    .theme-toggle svg { width: 1rem; height: 1rem; transition: transform .35s ease; }
+    .theme-toggle:hover svg { transform: rotate(18deg); }
+    .icon-sun { display: none; }
+    :root[data-theme="dark"] .icon-moon { display: none; }
+    :root[data-theme="dark"] .icon-sun { display: block; }
+    .hero { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, .7fr); align-items: center; gap: 3rem; padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+    .eyebrow { display: inline-flex; align-items: center; gap: .55rem; margin: 0 0 1.15rem; color: #b6c0dc; font-size: .76rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .eyebrow::before { width: 1.2rem; height: 1px; background: #9aa8ff; content: ""; }
+    h1 { max-width: 700px; margin: 0; font-size: clamp(2.6rem, 6.5vw, 5rem); line-height: 1.02; letter-spacing: -.065em; }
+    h1 span { color: #aab5ff; }
+    .intro { max-width: 39rem; margin: 1.35rem 0 0; color: var(--header-muted); font-size: clamp(1rem, 2vw, 1.15rem); line-height: 1.75; }
+    .hero-links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.7rem; }
+    .button-link { display: inline-flex; min-height: 2.9rem; align-items: center; justify-content: center; gap: .55rem; padding: .7rem 1rem; border: 1px solid #ffffff28; border-radius: .7rem; color: var(--header-ink); font-size: .92rem; font-weight: 650; text-decoration: none; transition: transform .2s ease, background-color .2s ease, border-color .2s ease; }
+    .button-link:hover, .button-link:focus-visible { transform: translateY(-2px); border-color: #aab5ff85; background: #ffffff0b; outline: none; }
+    .button-link.primary { border-color: #aab5ff; background: #aab5ff; color: #11182a; }
+    .button-link.primary:hover, .button-link.primary:focus-visible { border-color: #c3caff; background: #c3caff; }
+    .button-link svg { width: 1rem; height: 1rem; }
+    .terminal { overflow: hidden; border: 1px solid #ffffff24; border-radius: .9rem; background: #ffffff08; box-shadow: 0 24px 70px #00000025; transform: rotate(1deg); transition: transform .35s ease, background-color .35s ease; }
+    .terminal:hover { transform: rotate(0) translateY(-3px); }
+    .terminal-bar { display: flex; align-items: center; gap: .4rem; padding: .85rem 1rem; border-bottom: 1px solid #ffffff18; color: #8490aa; font: .78rem ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .terminal-dot { width: .55rem; height: .55rem; border-radius: 50%; background: #ff6d7a; }
+    .terminal-dot:nth-child(2) { background: #ffc65d; }
+    .terminal-dot:nth-child(3) { margin-right: .4rem; background: #55d69e; }
+    .terminal-code { padding: 1.3rem 1.2rem 1.5rem; color: #dce2f6; font: .87rem/2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .terminal-code p { margin: 0; white-space: nowrap; }
+    .code-muted { color: #7e8ba8; }
+    .code-purple { color: #c3a6ff; }
+    .code-blue { color: #91c6ff; }
+    .code-green { color: #91e3b1; }
+    .cursor { display: inline-block; width: .5rem; height: 1rem; margin-left: .1rem; background: #aab5ff; vertical-align: -.15rem; animation: blink 1.1s steps(2, start) infinite; }
+    @keyframes blink { to { visibility: hidden; } }
+    main { padding-block: clamp(3rem, 7vw, 5rem) 4rem; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+    .section-kicker { margin: 0 0 .45rem; color: var(--accent); font-size: .75rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    h2 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.35rem); letter-spacing: -.045em; }
+    #status { color: var(--muted); font-size: .9rem; text-align: right; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; margin-bottom: 1rem; }
+    .search-wrap { position: relative; width: min(100%, 24rem); }
+    .search-wrap svg { position: absolute; top: 50%; left: .9rem; width: 1rem; height: 1rem; color: var(--muted); transform: translateY(-50%); pointer-events: none; }
+    #search { width: 100%; min-height: 2.9rem; padding: .7rem 1rem .7rem 2.55rem; border: 1px solid var(--line); border-radius: .7rem; outline: none; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); transition: border-color .25s ease, box-shadow .25s ease, background-color .35s ease, color .35s ease; }
+    #search::placeholder { color: var(--muted); }
+    #search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
+    .sort-note { color: var(--muted); font-size: .82rem; }
+    #repos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 1rem; }
+    .repo { position: relative; display: flex; min-height: 175px; flex-direction: column; padding: 1.25rem; overflow: hidden; border: 1px solid var(--line); border-radius: .85rem; background: var(--surface); color: inherit; text-decoration: none; box-shadow: var(--shadow); transition: transform .22s ease, border-color .25s ease, box-shadow .25s ease, background-color .35s ease, color .35s ease; }
+    .repo::after { position: absolute; right: -2rem; bottom: -3rem; width: 7rem; height: 7rem; border-radius: 50%; background: var(--accent-soft); content: ""; opacity: .6; transition: transform .3s ease, background-color .35s ease; }
+    .repo:hover, .repo:focus-visible { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 16px 36px var(--glow); outline: none; }
+    .repo:hover::after { transform: scale(1.25); }
+    .repo-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .repo-icon { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface-raised); color: var(--accent); }
+    .repo-icon svg { width: 1.1rem; height: 1.1rem; }
+    .repo-arrow { color: var(--muted); transition: color .2s ease, transform .2s ease; }
+    .repo-arrow svg { width: 1rem; height: 1rem; }
+    .repo:hover .repo-arrow { color: var(--accent); transform: translate(2px, -2px); }
+    .repo h3 { margin: 1rem 0 .5rem; color: var(--accent-strong); font-size: 1.05rem; letter-spacing: -.02em; overflow-wrap: anywhere; }
+    .repo p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.55; }
+    .repo-meta { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: .8rem; margin-top: auto; padding-top: 1.05rem; color: var(--muted); font-size: .78rem; }
+    .repo-meta span { display: inline-flex; align-items: center; gap: .35rem; }
+    .repo-meta svg { width: .85rem; height: .85rem; }
+    .empty { grid-column: 1 / -1; margin: 0; padding: 2rem; border: 1px dashed var(--line); border-radius: .85rem; background: var(--surface); color: var(--muted); text-align: center; }
+    footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding-block: 1.25rem 2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; transition: border-color .35s ease, color .35s ease; }
+    footer a { color: var(--accent-strong); font-weight: 650; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; gap: 2.5rem; }
+      .terminal { max-width: 440px; transform: none; }
+      .terminal:hover { transform: translateY(-3px); }
+    }
+    @media (max-width: 520px) {
+      .wrap { width: min(100% - 1.5rem, 1080px); }
+      .nav-link { display: none; }
+      .hero { padding-block: 3.25rem; }
+      .section-heading { align-items: start; flex-direction: column; }
+      #status { text-align: left; }
+      .sort-note { display: none; }
+      .repo { min-height: 155px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
-  <header>
+  <header class="site-header">
     <div class="wrap">
-      <h1>Vladimir Gagarin</h1>
-      <p>Explore my public GitHub repositories, projects, and experiments.</p>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="brand" href="#top" aria-label="Vladimir Gagarin home"><span class="brand-mark">VG</span><span>Vladimir Gagarin</span></a>
+        <div class="nav-actions">
+          <a class="nav-link" href="#projects">Projects</a>
+          <a class="nav-link" href="https://github.com/VladimirGagarin" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle light and dark theme" aria-pressed="false">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/><path d="M16 3v4M14 5h4"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+            <span>Theme</span>
+          </button>
+        </div>
+      </nav>
+      <div class="hero" id="top">
+        <div>
+          <p class="eyebrow">Developer · Project index</p>
+          <h1>Building things<br>for the <span>open web.</span></h1>
+          <p class="intro">A living index of my public GitHub repositories—projects, experiments, and ideas. Pick something that catches your eye and explore the code.</p>
+          <div class="hero-links">
+            <a class="button-link primary" href="#projects">Explore projects <span aria-hidden="true">↓</span></a>
+            <a class="button-link" href="https://github.com/VladimirGagarin" target="_blank" rel="noopener noreferrer">View GitHub profile <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="terminal" aria-label="Decorative code window">
+          <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span>~/projects</span></div>
+          <div class="terminal-code" aria-hidden="true">
+            <p><span class="code-purple">const</span> <span class="code-blue">projects</span> = {</p>
+            <p>&nbsp;&nbsp;<span class="code-blue">curiosity</span>: <span class="code-green">true</span>,</p>
+            <p>&nbsp;&nbsp;<span class="code-blue">ideas</span>: <span class="code-green">"in progress"</span>,</p>
+            <p>&nbsp;&nbsp;<span class="code-blue">openSource</span>: <span class="code-green">"always"</span></p>
+            <p>}; <span class="code-muted">// explore below</span></p>
+            <p><span class="code-purple">$</span> <span class="code-muted">find something interesting</span><span class="cursor"></span></p>
+          </div>
+        </div>
+      </div>
     </div>
   </header>
-  <main class="wrap">
-    <div class="toolbar">
-      <label>
-        <span class="visually-hidden">Filter repositories</span>
-        <input id="search" type="search" placeholder="Filter repositories…" autocomplete="off">
-      </label>
+  <main class="wrap" id="projects">
+    <div class="section-heading">
+      <div><p class="section-kicker">Selected from GitHub</p><h2>Projects & repositories</h2></div>
       <span id="status" role="status" aria-live="polite">Loading repositories…</span>
+    </div>
+    <div class="toolbar">
+      <label class="search-wrap">
+        <span class="visually-hidden">Filter repositories</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="search" type="search" placeholder="Search projects…" autocomplete="off">
+      </label>
+      <span class="sort-note">Public repositories · Updated automatically</span>
     </div>
     <section id="repos" aria-label="Public repositories"></section>
   </main>
-  <footer class="wrap">More on <a href="https://github.com/VladimirGagarin">GitHub</a></footer>
-  <style>.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }</style>
+  <footer class="wrap"><span>Made with curiosity and a little code.</span><a href="https://github.com/VladimirGagarin" target="_blank" rel="noopener noreferrer">Find me on GitHub ↗</a></footer>
   <script>
     const repos = document.querySelector("#repos");
     const status = document.querySelector("#status");
     const search = document.querySelector("#search");
+    const themeToggle = document.querySelector("#theme-toggle");
+    const systemTheme = matchMedia("(prefers-color-scheme: dark)");
     let allRepos = [];
+    let hasThemePreference = false;
+
+    try {
+      hasThemePreference = localStorage.getItem("portfolio-theme") === "light" || localStorage.getItem("portfolio-theme") === "dark";
+    } catch (error) {
+      console.warn("Could not read the saved theme preference:", error);
+    }
+
+    function setTheme(theme, save = false) {
+      document.documentElement.dataset.theme = theme;
+      themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+      themeToggle.setAttribute("aria-label", `Switch to ${theme === "dark" ? "light" : "dark"} theme`);
+      themeToggle.title = `Switch to ${theme === "dark" ? "light" : "dark"} theme`;
+      if (save) {
+        hasThemePreference = true;
+        try {
+          localStorage.setItem("portfolio-theme", theme);
+        } catch (error) {
+          console.warn("Could not save the theme preference:", error);
+        }
+      }
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      setTheme(nextTheme, true);
+    });
+    systemTheme.addEventListener("change", event => {
+      if (!hasThemePreference) setTheme(event.matches ? "dark" : "light");
+    });
 
     function renderRepos() {
       const query = search.value.trim().toLowerCase();
@@ -62,7 +282,7 @@
       if (filtered.length === 0) {
         const empty = document.createElement("p");
         empty.className = "empty";
-        empty.textContent = query ? "No repositories match your search." : "No public repositories found.";
+        empty.textContent = query ? "No repositories match your search. Try another name or keyword." : "No public repositories found.";
         repos.append(empty);
         return;
       }
@@ -72,11 +292,35 @@
         link.href = repo.html_url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        const name = document.createElement("h2");
+        const top = document.createElement("div");
+        top.className = "repo-top";
+        const icon = document.createElement("span");
+        icon.className = "repo-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>';
+        const arrow = document.createElement("span");
+        arrow.className = "repo-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>';
+        top.append(icon, arrow);
+        const name = document.createElement("h3");
         name.textContent = repo.name;
         const description = document.createElement("p");
-        description.textContent = repo.description || "View this repository on GitHub.";
-        link.append(name, description);
+        description.textContent = repo.description || "Explore the code and details on GitHub.";
+        const meta = document.createElement("div");
+        meta.className = "repo-meta";
+        if (repo.language) {
+          const language = document.createElement("span");
+          language.textContent = repo.language;
+          meta.append(language);
+        }
+        if (repo.stargazers_count > 0) {
+          const stars = document.createElement("span");
+          stars.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.5 6.3-.9L12 2.8Z"/></svg>';
+          stars.append(document.createTextNode(String(repo.stargazers_count)));
+          meta.append(stars);
+        }
+        link.append(top, name, description, meta);
         repos.append(link);
       }
     }
@@ -96,15 +340,18 @@
         status.textContent = `${allRepos.length} public ${allRepos.length === 1 ? "repository" : "repositories"}`;
         renderRepos();
       } catch (error) {
-        status.textContent = "Could not load repositories right now. Visit GitHub directly.";
+        status.textContent = "Repositories are temporarily unavailable.";
         const fallback = document.createElement("a");
         fallback.className = "repo";
         fallback.href = "https://github.com/VladimirGagarin?tab=repositories";
-        fallback.textContent = "Browse all repositories on GitHub";
+        fallback.target = "_blank";
+        fallback.rel = "noopener noreferrer";
+        fallback.textContent = "Browse all repositories on GitHub ↗";
         repos.replaceChildren(fallback);
         console.error("Failed to load public repositories:", error);
       }
     }
+
     loadRepos();
   </script>
 </body>
