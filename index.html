@@ -62,34 +62,12 @@
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    body {
-      min-width: 320px;
-      margin: 0;
-      background: var(--page);
-      color: var(--ink);
-      transition: background-color .35s ease, color .35s ease;
-    }
+    body { min-width: 320px; margin: 0; background: var(--page); color: var(--ink); transition: background-color .35s ease, color .35s ease; }
     button, input { font: inherit; }
     a { color: inherit; }
     .wrap { width: min(100% - 2.5rem, 1080px); margin-inline: auto; }
-    .site-header {
-      position: relative;
-      overflow: hidden;
-      background: var(--header);
-      color: var(--header-ink);
-      transition: background-color .35s ease, color .35s ease;
-    }
-    .site-header::before {
-      position: absolute;
-      inset: -14rem -10rem auto auto;
-      width: 35rem;
-      height: 35rem;
-      border: 1px solid #aeb8ff1a;
-      border-radius: 50%;
-      box-shadow: 0 0 0 3rem #aeb8ff08, 0 0 0 7rem #aeb8ff05;
-      content: "";
-      pointer-events: none;
-    }
+    .site-header { position: relative; overflow: hidden; background: var(--header); color: var(--header-ink); transition: background-color .35s ease, color .35s ease; }
+    .site-header::before { position: absolute; inset: -14rem -10rem auto auto; width: 35rem; height: 35rem; border: 1px solid #aeb8ff1a; border-radius: 50%; box-shadow: 0 0 0 3rem #aeb8ff08, 0 0 0 7rem #aeb8ff05; content: ""; pointer-events: none; }
     .nav { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.15rem; border-bottom: 1px solid #ffffff18; }
     .brand { display: inline-flex; align-items: center; gap: .7rem; color: var(--header-ink); font-weight: 700; text-decoration: none; letter-spacing: -.02em; }
     .brand-mark { display: grid; width: 2rem; height: 2rem; place-items: center; border: 1px solid #ffffff45; border-radius: .65rem; color: #c4cbff; font-size: .78rem; font-weight: 800; }
@@ -141,43 +119,35 @@
     #search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
     .sort-note { color: var(--muted); font-size: .82rem; }
     #repos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 1rem; }
-    .repo { position: relative; display: flex; min-height: 175px; flex-direction: column; padding: 1.25rem; overflow: hidden; border: 1px solid var(--line); border-radius: .85rem; background: var(--surface); color: inherit; text-decoration: none; box-shadow: var(--shadow); transition: transform .22s ease, border-color .25s ease, box-shadow .25s ease, background-color .35s ease, color .35s ease; }
-    .repo::after { position: absolute; right: -2rem; bottom: -3rem; width: 7rem; height: 7rem; border-radius: 50%; background: var(--accent-soft); content: ""; opacity: .6; transition: transform .3s ease, background-color .35s ease; }
-    .repo:hover, .repo:focus-visible { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 16px 36px var(--glow); outline: none; }
+    .repo { position: relative; display: flex; min-height: 205px; flex-direction: column; padding: 1.25rem; overflow: hidden; border: 1px solid var(--line); border-radius: .85rem; background: var(--surface); color: inherit; box-shadow: var(--shadow); transition: transform .22s ease, border-color .25s ease, box-shadow .25s ease, background-color .35s ease, color .35s ease; }
+    .repo::after { position: absolute; z-index: 0; right: -2rem; bottom: -3rem; width: 7rem; height: 7rem; border-radius: 50%; background: var(--accent-soft); content: ""; opacity: .6; transition: transform .3s ease, background-color .35s ease; }
+    .repo:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 16px 36px var(--glow); }
     .repo:hover::after { transform: scale(1.25); }
-    .repo-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .repo-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
     .repo-icon { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface-raised); color: var(--accent); }
     .repo-icon svg { width: 1.1rem; height: 1.1rem; }
-    .repo-arrow { color: var(--muted); transition: color .2s ease, transform .2s ease; }
+    .repo-arrow { color: var(--muted); }
     .repo-arrow svg { width: 1rem; height: 1rem; }
-    .repo:hover .repo-arrow { color: var(--accent); transform: translate(2px, -2px); }
-    .repo h3 { margin: 1rem 0 .5rem; color: var(--accent-strong); font-size: 1.05rem; letter-spacing: -.02em; overflow-wrap: anywhere; }
-    .repo p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.55; }
+    .repo h3 { position: relative; z-index: 1; margin: 1rem 0 .5rem; color: var(--accent-strong); font-size: 1.05rem; letter-spacing: -.02em; overflow-wrap: anywhere; }
+    .repo-description { position: relative; z-index: 1; margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.55; }
     .repo-meta { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: .8rem; margin-top: auto; padding-top: 1.05rem; color: var(--muted); font-size: .78rem; }
     .repo-meta span { display: inline-flex; align-items: center; gap: .35rem; }
     .repo-meta svg { width: .85rem; height: .85rem; }
+    .repo-actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+    .repo-action { display: inline-flex; min-height: 2.2rem; align-items: center; justify-content: center; gap: .4rem; padding: .45rem .7rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface-raised); color: var(--ink); font-size: .78rem; font-weight: 650; text-decoration: none; transition: border-color .2s ease, background-color .25s ease, color .25s ease, transform .2s ease; }
+    .repo-action svg { width: .9rem; height: .9rem; }
+    .repo-action:hover, .repo-action:focus-visible { transform: translateY(-1px); border-color: var(--accent); outline: none; }
+    .repo-action-live { border-color: var(--accent-soft); background: var(--accent-soft); color: var(--accent-strong); }
+    .repo-action-live:hover, .repo-action-live:focus-visible { border-color: var(--accent); }
+    .repo-action-disabled { color: var(--muted); cursor: not-allowed; }
     .empty { grid-column: 1 / -1; margin: 0; padding: 2rem; border: 1px dashed var(--line); border-radius: .85rem; background: var(--surface); color: var(--muted); text-align: center; }
     footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding-block: 1.25rem 2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; transition: border-color .35s ease, color .35s ease; }
     footer a { color: var(--accent-strong); font-weight: 650; text-decoration: none; }
     footer a:hover { text-decoration: underline; }
     .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-    @media (max-width: 760px) {
-      .hero { grid-template-columns: 1fr; gap: 2.5rem; }
-      .terminal { max-width: 440px; transform: none; }
-      .terminal:hover { transform: translateY(-3px); }
-    }
-    @media (max-width: 520px) {
-      .wrap { width: min(100% - 1.5rem, 1080px); }
-      .nav-link { display: none; }
-      .hero { padding-block: 3.25rem; }
-      .section-heading { align-items: start; flex-direction: column; }
-      #status { text-align: left; }
-      .sort-note { display: none; }
-      .repo { min-height: 155px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-    }
+    @media (max-width: 760px) { .hero { grid-template-columns: 1fr; gap: 2.5rem; } .terminal { max-width: 440px; transform: none; } .terminal:hover { transform: translateY(-3px); } }
+    @media (max-width: 520px) { .wrap { width: min(100% - 1.5rem, 1080px); } .nav-link { display: none; } .hero { padding-block: 3.25rem; } .section-heading { align-items: start; flex-direction: column; } #status { text-align: left; } .sort-note { display: none; } .repo { min-height: 185px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
@@ -245,7 +215,8 @@
     let hasThemePreference = false;
 
     try {
-      hasThemePreference = localStorage.getItem("portfolio-theme") === "light" || localStorage.getItem("portfolio-theme") === "dark";
+      const savedTheme = localStorage.getItem("portfolio-theme");
+      hasThemePreference = savedTheme === "light" || savedTheme === "dark";
     } catch (error) {
       console.warn("Could not read the saved theme preference:", error);
     }
@@ -273,6 +244,40 @@
       if (!hasThemePreference) setTheme(event.matches ? "dark" : "light");
     });
 
+    function livePageUrl(repo) {
+      if (repo.homepage) {
+        try {
+          const homepage = new URL(repo.homepage);
+          if ((homepage.protocol === "https:" || homepage.protocol === "http:") && !["github.com", "www.github.com"].includes(homepage.hostname)) {
+            return homepage.href;
+          }
+        } catch (error) {
+          console.warn(`Ignoring invalid homepage URL for ${repo.name}:`, error);
+        }
+      }
+      if (!repo.has_pages) return null;
+      if (repo.name.toLowerCase() === "vladimirgagarin.github.io") return "https://vladimirgagarin.github.io/";
+      return `https://vladimirgagarin.github.io/${encodeURIComponent(repo.name)}/`;
+    }
+
+    function makeAction(label, url, className, repoName) {
+      if (!url) {
+        const unavailable = document.createElement("span");
+        unavailable.className = "repo-action repo-action-disabled";
+        unavailable.textContent = "Live page · Not deployed";
+        unavailable.setAttribute("aria-disabled", "true");
+        return unavailable;
+      }
+      const action = document.createElement("a");
+      action.className = `repo-action ${className}`;
+      action.href = url;
+      action.target = "_blank";
+      action.rel = "noopener noreferrer";
+      action.textContent = label;
+      action.setAttribute("aria-label", `${label} for ${repoName}`);
+      return action;
+    }
+
     function renderRepos() {
       const query = search.value.trim().toLowerCase();
       const filtered = allRepos.filter(repo =>
@@ -287,11 +292,8 @@
         return;
       }
       for (const repo of filtered) {
-        const link = document.createElement("a");
-        link.className = "repo";
-        link.href = repo.html_url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
+        const card = document.createElement("article");
+        card.className = "repo";
         const top = document.createElement("div");
         top.className = "repo-top";
         const icon = document.createElement("span");
@@ -306,6 +308,7 @@
         const name = document.createElement("h3");
         name.textContent = repo.name;
         const description = document.createElement("p");
+        description.className = "repo-description";
         description.textContent = repo.description || "Explore the code and details on GitHub.";
         const meta = document.createElement("div");
         meta.className = "repo-meta";
@@ -320,8 +323,14 @@
           stars.append(document.createTextNode(String(repo.stargazers_count)));
           meta.append(stars);
         }
-        link.append(top, name, description, meta);
-        repos.append(link);
+        const actions = document.createElement("div");
+        actions.className = "repo-actions";
+        actions.append(
+          makeAction("Live page ↗", livePageUrl(repo), "repo-action-live", repo.name),
+          makeAction("GitHub repo ↗", repo.html_url, "repo-action-github", repo.name)
+        );
+        card.append(top, name, description, meta, actions);
+        repos.append(card);
       }
     }
 
@@ -342,7 +351,7 @@
       } catch (error) {
         status.textContent = "Repositories are temporarily unavailable.";
         const fallback = document.createElement("a");
-        fallback.className = "repo";
+        fallback.className = "repo-action repo-action-live";
         fallback.href = "https://github.com/VladimirGagarin?tab=repositories";
         fallback.target = "_blank";
         fallback.rel = "noopener noreferrer";
@@ -353,6 +362,7 @@
     }
 
     loadRepos();
+    setTheme(document.documentElement.dataset.theme);
   </script>
 </body>
 </html>
